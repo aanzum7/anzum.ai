@@ -40,11 +40,12 @@ def _get_secrets_dict() -> Dict:
 
 
 @st.cache_data(show_spinner=False)
-def load_configuration() -> Tuple[List[Dict], Dict, str]:
+def _load_configuration_cached(secrets_mtime: float) -> Tuple[List[Dict], Dict, str]:
     """
     Load credentials, personal context, and FAQs strictly from secrets (zero git exposure).
-    Cached across reruns for optimal performance.
+    Cached across reruns and automatically invalidated when local secrets.toml changes.
     """
+    _ = secrets_mtime
     secrets_data = _get_secrets_dict()
 
     # 1. Resolve API Key
@@ -82,3 +83,9 @@ def load_configuration() -> Tuple[List[Dict], Dict, str]:
 
     logger.debug(f"Loaded configuration from secrets: {len(faq_data)} FAQs, {len(personal_context)} profile fields.")
     return faq_data, personal_context, api_key
+
+
+def load_configuration() -> Tuple[List[Dict], Dict, str]:
+    """Load configuration with automatic cache invalidation when local secrets.toml changes."""
+    mtime = os.path.getmtime(SECRETS_PATH) if os.path.exists(SECRETS_PATH) else 0.0
+    return _load_configuration_cached(mtime)

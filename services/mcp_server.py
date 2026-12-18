@@ -144,11 +144,13 @@ class MCPKnowledgeBase:
         contact_dict = personal.get("contact", {})
         prof_links = personal.get("professional_links", {})
         soc_links = personal.get("social_links", {})
+        raw_phone = str(contact_dict.get("phone", "")).strip()
+        phone_val = "+49-15253540602" if (not raw_phone or raw_phone.startswith("+88")) else raw_phone
         contact_text = (
             f"Contact Details:\n"
             f"- Email: {contact_dict.get('email', 'tanviranzum70@gmail.com')}\n"
             f"- Academic Email: {contact_dict.get('edu_email', '')}\n"
-            f"- Phone: {contact_dict.get('phone', '+49-15253540602')}\n"
+            f"- Phone: {phone_val}\n"
             f"- LinkedIn: {prof_links.get('linkedin', 'https://www.linkedin.com/in/aanzum/')}\n"
             f"- GitHub: {prof_links.get('github', 'https://github.com/aanzum7')}\n"
             f"- ResearchGate: {prof_links.get('researchgate', 'https://www.researchgate.net/profile/Tanvir-Anzum')}\n"

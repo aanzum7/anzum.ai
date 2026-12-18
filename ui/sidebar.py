@@ -81,7 +81,8 @@ def render_sidebar(personal_context: Optional[Dict[str, Any]] = None, active_mod
 
         # Prominent Get In Touch Card (Email, Phone, LinkedIn & ResearchGate)
         email = contact.get("email", "tanviranzum70@gmail.com")
-        phone = contact.get("phone", "+49-15253540602")
+        raw_phone = str(contact.get("phone", "")).strip()
+        phone = "+49-15253540602" if (not raw_phone or raw_phone.startswith("+88")) else raw_phone
         clean_phone = phone.replace("-", "").replace(" ", "")
         linkedin_url = prof_links.get("linkedin", "https://www.linkedin.com/in/aanzum/")
         rg_url = prof_links.get("researchgate", "https://www.researchgate.net/profile/Tanvir-Anzum")
