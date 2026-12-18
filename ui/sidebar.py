@@ -26,7 +26,7 @@ def render_sidebar(personal_context: Optional[Dict[str, Any]] = None, active_mod
     data = personal_context or {}
     avatar_b64 = _get_image_base64(AVATAR_PATH)
 
-    current_role = data.get("professional_current_role", "Data Analytics & Applied AI Professional")
+    current_role = data.get("professional_current_role", "Data & AI Professional")
     social_links = data.get("social_links", {})
     prof_links = data.get("professional_links", {})
     contact = data.get("contact", {})
@@ -81,7 +81,7 @@ def render_sidebar(personal_context: Optional[Dict[str, Any]] = None, active_mod
 
         # Prominent Get In Touch Card (Email, Phone, LinkedIn & ResearchGate)
         email = contact.get("email", "tanviranzum70@gmail.com")
-        phone = contact.get("phone", "+88-016-87153529")
+        phone = contact.get("phone", "+49-15253540602")
         clean_phone = phone.replace("-", "").replace(" ", "")
         linkedin_url = prof_links.get("linkedin", "https://www.linkedin.com/in/aanzum/")
         rg_url = prof_links.get("researchgate", "https://www.researchgate.net/profile/Tanvir-Anzum")

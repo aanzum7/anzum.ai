@@ -76,65 +76,67 @@ class MCPKnowledgeBase:
             f"Current Role: {personal.get('professional_current_role', '')}\n"
             f"Previous Roles: {personal.get('professional_previous_role', '')}\n"
             "Key Achievements:\n"
-            "- Prothom Alo: Built collaborative filtering & Word2Vec recommender engine for 20M+ readers, "
-            "cutting memory footprint ~50% and runtime from 90 to 10 mins. Built Gemini AI article tagger.\n"
-            "- Brain Station 23: Developed Streamlit EDA & ML readiness dashboards for enterprise clients.\n"
-            "- Sheba Platform Ltd: 3 years building operational data pipelines and business intelligence analytics."
+            "- Brain Station 23 (Software Engineer II, May–Aug 2026): Explored and cleaned MariaDB/MySQL databases, "
+            "built reusable Python data cleaning scripts and Streamlit EDA & ML readiness dashboards, and worked on casino user churn prediction and future customer lifetime value (LTV) estimation.\n"
+            "- Prothom Alo (Data Analyst, May 2023–May 2026, Google News Initiative): Built collaborative filtering & Word2Vec recommender engine, "
+            "cutting memory footprint ~50% and runtime from 90 to 15 mins. Built Gemini AI-assisted tag generator (~75% accuracy vs. human SEO) with human-in-the-loop, plus Looker Studio, BigQuery, and GA4 dashboards.\n"
+            "- Sheba Platform Ltd (Data Analyst, Dec 2020–Apr 2023): Analytics for Sheba Pay fintech (EMI, digital transactions) and Sheba.xyz marketplace; MySQL fraud detection queries and customer segmentation supporting ~65% of marketplace telesales."
         )
         self.memory_cards["experience"] = {
             "title": "Professional Experience & Key Achievements",
-            "keywords": {"experience", "work", "job", "career", "prothom", "alo", "brain", "station", "sheba", "recommender", "recommendation", "role", "roles"},
+            "keywords": {"experience", "work", "job", "career", "prothom", "alo", "brain", "station", "sheba", "recommender", "recommendation", "churn", "ltv", "role", "roles"},
             "content": exp_text,
         }
 
         # 3. Education & Academics
         edu_text = (
             f"Education Summary: {personal.get('education_summary', '')}\n"
-            "- Master's Degree: Incoming Master's in Information and Communication Systems at Hamburg University of Technology (TUHH), Germany.\n"
-            "- Bachelor's Degree: BSc in Computer Science and Engineering (CSE) from Daffodil International University (2016-2020).\n"
-            "- Professional Executive Education: Advanced Certificate for Management Professionals (ACMP 4.0) at IBA, University of Dhaka."
+            "- Master's Degree: Currently pursuing M.Sc. in Information and Communication Systems at Hamburg University of Technology (TUHH), Hamburg, Germany (since October 2026).\n"
+            "- Bachelor's Degree: BSc in Computer Science and Engineering (CSE) from Daffodil International University (2016-2020, GPA 3.89/4.00).\n"
+            "- Professional Executive Education: Advanced Certificate for Management Professionals (ACMP 4.0) at IBA, University of Dhaka (Oct 2024 – Jan 2025)."
         )
         self.memory_cards["education"] = {
             "title": "Education & Academic Credentials",
-            "keywords": {"education", "academic", "university", "degree", "tuhh", "hamburg", "daffodil", "diu", "iba", "bsc", "masters", "master"},
+            "keywords": {"education", "academic", "university", "degree", "tuhh", "hamburg", "daffodil", "diu", "iba", "bsc", "masters", "master", "gpa"},
             "content": edu_text,
         }
 
         # 4. Technical Skills & Tools
         skills_text = (
             "Core Technical Skills & Stack:\n"
-            "- Programming & Data: Python, SQL (MariaDB, MySQL, BigQuery), Pandas, NumPy, Scikit-learn\n"
-            "- Machine Learning & AI: Recommendation Systems (Collaborative Filtering, Word2Vec embeddings), Generative AI (Gemini API), NLP\n"
-            "- Dashboarding & BI: Streamlit, Looker Studio, Google Analytics 4 (GA4)\n"
-            "- MLOps & Tools: Git, GitHub, Docker basics, Linux, Conda, REST APIs"
+            "- Programming & Data: Python, SQL (MariaDB, MySQL, BigQuery), Jupyter Notebooks, Google Colab, ETL Pipelines\n"
+            "- Machine Learning & AI: Recommendation Systems (Collaborative Filtering, Word2Vec embeddings), Churn & LTV Modeling, Generative AI / LLMs (Gemini)\n"
+            "- Dashboarding, BI & Cloud: Streamlit ML Dashboards, Looker Studio, Google Analytics 4 (GA4), Google Cloud Platform (GCP)"
         )
         self.memory_cards["skills"] = {
             "title": "Technical Stack, Skills & Tools",
-            "keywords": {"skills", "tech", "stack", "tools", "python", "sql", "ml", "machine", "learning", "streamlit", "bigquery", "looker", "gemini", "programming"},
+            "keywords": {"skills", "tech", "stack", "tools", "python", "sql", "ml", "machine", "learning", "streamlit", "bigquery", "looker", "gemini", "gcp", "ga4", "etl", "programming"},
             "content": skills_text,
         }
 
         # 5. Research & Publications
         research_text = (
             f"Interests & Research: {personal.get('interests', '')}\n"
-            "Research Focus: Machine Learning, Recommender Systems, Computer Vision, and Natural Language Processing.\n"
-            "Publications available on ResearchGate and Google Scholar profile."
+            "Published Research:\n"
+            "- Machine Learning Algorithm to Predict Fraudulent Loan Requests (IEEE)\n"
+            "- Traffic Sign Recognition System (TSRS): SVM and Convolutional Neural Network (Springer)\n"
+            "Publications available on ResearchGate."
         )
         self.memory_cards["research"] = {
             "title": "Research Interests & Publications",
-            "keywords": {"research", "publications", "papers", "thesis", "study", "scholar", "researchgate", "nlp", "vision", "scientific"},
+            "keywords": {"research", "publications", "papers", "thesis", "study", "scholar", "researchgate", "ieee", "springer", "fraud", "traffic", "vision", "scientific"},
             "content": research_text,
         }
 
         # 6. Hamburg & Werkstudent Opportunities
         hamburg_text = (
             f"Hamburg Opportunities: {personal.get('aspirations', '')}\n"
-            "Tanvir is relocating to Hamburg for his Master's at TUHH and is actively seeking a Werkstudent (Working Student) "
-            "position in Data Analytics, Business Intelligence, Data Engineering, or Applied AI."
+            "Tanvir is currently pursuing his Master's in Information and Communication Systems at TUHH in Hamburg (since October 2026) "
+            "and is actively seeking a Werkstudent (Working Student) position in Data Analytics, Business Intelligence, Data Engineering, or Applied AI."
         )
         self.memory_cards["hamburg"] = {
-            "title": "Hamburg Relocation & Werkstudent Search",
-            "keywords": {"hamburg", "werkstudent", "student", "germany", "relocating", "seeking", "opportunity", "hire", "job", "internship"},
+            "title": "Hamburg Studies & Werkstudent Search",
+            "keywords": {"hamburg", "werkstudent", "student", "germany", "seeking", "opportunity", "hire", "job", "internship"},
             "content": hamburg_text,
         }
 
@@ -146,10 +148,11 @@ class MCPKnowledgeBase:
             f"Contact Details:\n"
             f"- Email: {contact_dict.get('email', 'tanviranzum70@gmail.com')}\n"
             f"- Academic Email: {contact_dict.get('edu_email', '')}\n"
-            f"- Phone: {contact_dict.get('phone', '')}\n"
-            f"- LinkedIn: {prof_links.get('linkedin', 'https://linkedin.com/in/aanzum7')}\n"
+            f"- Phone: {contact_dict.get('phone', '+49-15253540602')}\n"
+            f"- LinkedIn: {prof_links.get('linkedin', 'https://www.linkedin.com/in/aanzum/')}\n"
             f"- GitHub: {prof_links.get('github', 'https://github.com/aanzum7')}\n"
-            f"- Portfolio / Website: {soc_links.get('personal_site', 'https://anzum7.github.io')}\n"
+            f"- ResearchGate: {prof_links.get('researchgate', 'https://www.researchgate.net/profile/Tanvir-Anzum')}\n"
+            f"- Portfolio / Website: {soc_links.get('personal_site', 'https://sites.google.com/view/anzum7')}\n"
             f"- Streamlit Apps: {prof_links.get('streamlit', 'https://share.streamlit.io/user/aanzum7')}"
         )
         self.memory_cards["contact"] = {

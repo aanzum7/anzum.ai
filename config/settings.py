@@ -17,7 +17,7 @@ AVATAR_PATH = LOGO_DIR / "aanzum7.png"
 
 # Application Metadata
 APP_TITLE = "anzum.ai • Tanvir Anzum's AI Twin"
-APP_SUBTITLE = "Data Analytics & Applied AI • Incoming TUHH Master's Student"
+APP_SUBTITLE = "Data & AI Professional"
 APP_VERSION = "2.2.0"
 APP_ICON = str(AVATAR_PATH) if AVATAR_PATH.exists() else "🤖"
 AUTHOR = "Tanvir Anzum"

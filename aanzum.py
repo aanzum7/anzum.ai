@@ -51,7 +51,7 @@ def render_hero_banner(model_label: str = "Gemini Multi-Model"):
                 </div>
             </div>
             <p class="hero-desc" style="font-size: 0.98rem; margin-top: 8px; line-height: 1.6;">
-                Incoming <strong>M.Sc. Student at TUHH (Hamburg)</strong> actively seeking a <strong>Werkstudent position</strong> in Data Analytics & Applied AI — backed by 5+ years building production recommendation engines at <strong>Prothom Alo</strong> & <strong>Brain Station 23</strong>.
+                <strong>M.Sc. Student at TUHH (Hamburg)</strong> actively seeking a <strong>Werkstudent position</strong> in Data Analytics, Data Engineering & Applied AI — backed by 5 years building production ML & analytics systems at <strong>Prothom Alo</strong> & <strong>Brain Station 23</strong>.
             </p>
         </div>
         """,
