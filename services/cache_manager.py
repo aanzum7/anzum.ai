@@ -197,7 +197,7 @@ class SemanticResponseCache:
                 contact_ans = (
                     f"You can reach Tanvir directly via email at **{email}** "
                     f"or by phone at **{phone}**. He is currently based in **{location}** "
-                    f"and also active on [LinkedIn](https://linkedin.com/in/aanzum7)."
+                    f"and also active on [LinkedIn](https://www.linkedin.com/in/aanzum/)."
                 )
                 self.set("How can I contact Tanvir?", contact_ans)
                 self.set("What is Tanvir's email and phone?", contact_ans)
