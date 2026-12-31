@@ -20,6 +20,7 @@ from difflib import SequenceMatcher
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from services.logger import get_logger
+from services.security import sanitize_personal_context, redact_pii
 
 logger = get_logger(__name__)
 
@@ -50,117 +51,231 @@ class MCPKnowledgeBase:
     """
 
     def __init__(self, personal_context: Dict[str, Any], faq_data: List[Dict[str, Any]]):
-        self.raw_personal = personal_context or {}
+        self.raw_personal = sanitize_personal_context(personal_context or {})
         self.raw_faq = faq_data or []
         self.memory_cards: Dict[str, Dict[str, Any]] = {}
         self._build_memory_index()
 
     def _build_memory_index(self):
-        """Parse raw context into organized, semantic memory cards."""
+        """Parse raw and structured CV context into organized, agent-ready memory cards."""
         personal = self.raw_personal
+        opp = personal.get("opportunities", {}) if isinstance(personal.get("opportunities"), dict) else {}
+        domains_cfg = personal.get("domains", {}) if isinstance(personal.get("domains"), dict) else {}
+        langs = personal.get("languages", {}) if isinstance(personal.get("languages"), dict) else {}
+        skills_det = personal.get("skills_detailed", {}) if isinstance(personal.get("skills_detailed"), dict) else {}
+        exp_det = personal.get("experience_detailed", []) if isinstance(personal.get("experience_detailed"), list) else []
+        edu_det = personal.get("education_detailed", []) if isinstance(personal.get("education_detailed"), list) else []
+        pub_det = personal.get("publications_detailed", []) if isinstance(personal.get("publications_detailed"), list) else []
 
-        # 1. Summary & Current Status
+        # 1. Summary & Domains
+        industries = ", ".join(domains_cfg.get("industries", ["Gaming", "Media", "FinTech"]))
+        open_to = ", ".join(
+            opp.get(
+                "also_open_to",
+                [
+                    "Remote opportunities",
+                    "Full-Time opportunities (if sponsorship provided)",
+                    "Relocation (if sponsorship provided)",
+                    "PhD opportunities (US)",
+                ],
+            )
+        )
         summary_text = (
-            f"Tanvir Anzum: {personal.get('introduction', 'Data Analytics & AI specialist')}. "
-            f"Current status: {personal.get('professional_current_role', '')}. "
-            f"Goals: {personal.get('aspirations', '')}"
+            f"Tanvir Anzum: {personal.get('introduction', 'Data analyst and engineer with 5+ years of experience.')}\n"
+            f"Industries: {industries}.\n"
+            f"Current status: {personal.get('professional_current_role', '')}\n"
+            f"Open opportunities: {opp.get('availability_note', personal.get('aspirations', ''))} (Also open to: {open_to})."
         )
         self.memory_cards["summary"] = {
             "title": "Tanvir Anzum Summary & Current Status",
-            "keywords": {"summary", "who", "tanvir", "anzum", "about", "bio", "overview", "introduction", "current"},
-            "content": summary_text,
+            "keywords": {"summary", "who", "tanvir", "anzum", "about", "bio", "overview", "introduction", "current", "gaming", "media", "fintech"},
+            "content": redact_pii(summary_text),
         }
 
-        # 2. Work Experience
-        exp_text = (
-            f"Current Role: {personal.get('professional_current_role', '')}\n"
-            f"Previous Roles: {personal.get('professional_previous_role', '')}\n"
-            "Key Achievements:\n"
-            "- Brain Station 23 (Software Engineer II, May–Aug 2026): Explored and cleaned MariaDB/MySQL databases, "
-            "built reusable Python data cleaning scripts and Streamlit EDA & ML readiness dashboards, and worked on casino user churn prediction and future customer lifetime value (LTV) estimation.\n"
-            "- Prothom Alo (Data Analyst, May 2023–May 2026, Google News Initiative): Built collaborative filtering & Word2Vec recommender engine, "
-            "cutting memory footprint ~50% and runtime from 90 to 15 mins. Built Gemini AI-assisted tag generator (~75% accuracy vs. human SEO) with human-in-the-loop, plus Looker Studio, BigQuery, and GA4 dashboards.\n"
-            "- Sheba Platform Ltd (Data Analyst, Dec 2020–Apr 2023): Analytics for Sheba Pay fintech (EMI, digital transactions) and Sheba.xyz marketplace; MySQL fraud detection queries and customer segmentation supporting ~65% of marketplace telesales."
-        )
+        # 2. Structured Work Experience (Overall + Per-Company Agent Cards)
+        if exp_det:
+            overview_lines = [
+                f"Current Status: {personal.get('professional_current_role', '')}",
+                f"Career Track: {personal.get('professional_previous_role', '')}",
+                "Detailed Work Experience:",
+            ]
+            for entry in exp_det:
+                if not isinstance(entry, dict):
+                    continue
+                comp = str(entry.get("company", "")).strip()
+                role = str(entry.get("role", "")).strip()
+                team = str(entry.get("team", "")).strip()
+                period = str(entry.get("period", "")).strip()
+                loc = str(entry.get("location", "")).strip()
+                domain = str(entry.get("domain", "")).strip()
+                highlights = entry.get("highlights", []) or []
+                tools = entry.get("tools", []) or []
+
+                header = f"{comp} — {role}" + (f" ({team})" if team else "") + f" [{period} | {loc}]"
+                card_lines = [header]
+                if domain:
+                    card_lines.append(f"Domain: {domain}")
+                for h in highlights:
+                    card_lines.append(f"- {h}")
+                if tools:
+                    card_lines.append(f"Tools & Stack: {', '.join(str(t) for t in tools)}")
+
+                card_body = redact_pii("\n".join(card_lines))
+                overview_lines.append(card_body)
+
+                # Register dedicated per-company memory card for targeted agent fetches
+                slug = re.sub(r"[^a-z0-9]+", "_", comp.lower()).strip("_")
+                if slug:
+                    comp_tokens = _significant_tokens(f"{comp} {role} {team} {domain} {' '.join(str(t) for t in tools)}")
+                    self.memory_cards[f"exp_{slug}"] = {
+                        "title": f"Experience: {comp} ({role})",
+                        "keywords": comp_tokens | {"experience", "work", "project", "role"},
+                        "content": card_body,
+                    }
+
+            exp_text = "\n\n".join(overview_lines)
+        else:
+            exp_text = (
+                f"Current Role: {personal.get('professional_current_role', '')}\n"
+                f"Previous Roles: {personal.get('professional_previous_role', '')}\n"
+                "Key Achievements:\n"
+                "- Brain Station 23 (Software Engineer II, Data Engineering, 05/2026–08/2026, UK client): Cleaned casino player data (MariaDB/MySQL), built Python churn & LTV models, automated cleaning & Streamlit data-quality dashboards, ClickUp Agile sprints with Gemini Pro & Antigravity.\n"
+                "- Prothom Alo (Data Analyst, IT, 05/2023–05/2026, Google News Initiative): Built local-news recommender ('Kankhito Khobor Apnar Kachhe') using collaborative filtering & Word2Vec (~50% less memory, 90m -> 15m runtime, met all funding milestones), Gemini low-resource language tagger (~75% match vs. human SEO), GCP BigQuery pipelines & live Looker Studio GA4 dashboards.\n"
+                "- Sheba Platform Limited (Data Analyst, DSAi, 04/2021–04/2023): Role-based SQL fraud checks catching a third-party gateway breach early, RFM/E segmentation supporting 120+ telesales agents (~65% marketplace sales), Metabase & Looker Studio dashboards for Sheba Pay, support & app stability (crashes/ANRs) with automated KPI alerts & C-suite North Star reports."
+            )
+
         self.memory_cards["experience"] = {
             "title": "Professional Experience & Key Achievements",
-            "keywords": {"experience", "work", "job", "career", "prothom", "alo", "brain", "station", "sheba", "recommender", "recommendation", "churn", "ltv", "role", "roles"},
-            "content": exp_text,
+            "keywords": {"experience", "work", "job", "career", "prothom", "alo", "brain", "station", "sheba", "recommender", "recommendation", "churn", "ltv", "fraud", "rfm", "metabase", "role", "roles"},
+            "content": redact_pii(exp_text),
         }
 
         # 3. Education & Academics
-        edu_text = (
-            f"Education Summary: {personal.get('education_summary', '')}\n"
-            "- Master's Degree: Currently pursuing M.Sc. in Information and Communication Systems at Hamburg University of Technology (TUHH), Hamburg, Germany (since October 2026).\n"
-            "- Bachelor's Degree: BSc in Computer Science and Engineering (CSE) from Daffodil International University (2016-2020, GPA 3.89/4.00).\n"
-            "- Professional Executive Education: Advanced Certificate for Management Professionals (ACMP 4.0) at IBA, University of Dhaka (Oct 2024 – Jan 2025)."
-        )
+        if edu_det:
+            edu_lines = [f"Education Summary: {personal.get('education_summary', '')}"]
+            for e in edu_det:
+                if not isinstance(e, dict):
+                    continue
+                line = f"- {e.get('degree', '')} | {e.get('institution', '')} ({e.get('period', '')}, {e.get('location', '')})"
+                if e.get("grade"):
+                    line += f" — Grade: {e['grade']}"
+                if e.get("thesis"):
+                    line += f" — Thesis: {e['thesis']}"
+                if e.get("notes"):
+                    line += f" ({e['notes']})"
+                edu_lines.append(line)
+            edu_text = "\n".join(edu_lines)
+        else:
+            edu_text = (
+                f"Education Summary: {personal.get('education_summary', '')}\n"
+                "- M.Sc. Information and Communication Systems | Hamburg University of Technology (TUHH), Germany (10/2026 – Present, expected graduation 08/2028).\n"
+                "- B.Sc. Computer Science and Engineering | Daffodil International University (05/2016 – 08/2020, GPA 3.89/4.00, German equiv 1.2 'sehr gut', Thesis: Traffic Sign Recognition System: SVM and CNN).\n"
+                "- ACMP 4.0 | IBA, University of Dhaka (10/2024 – 01/2025)."
+            )
         self.memory_cards["education"] = {
             "title": "Education & Academic Credentials",
-            "keywords": {"education", "academic", "university", "degree", "tuhh", "hamburg", "daffodil", "diu", "iba", "bsc", "masters", "master", "gpa"},
-            "content": edu_text,
+            "keywords": {"education", "academic", "university", "degree", "tuhh", "hamburg", "daffodil", "diu", "iba", "bsc", "masters", "master", "gpa", "graduation", "grade", "thesis"},
+            "content": redact_pii(edu_text),
         }
 
         # 4. Technical Skills & Tools
-        skills_text = (
-            "Core Technical Skills & Stack:\n"
-            "- Programming & Data: Python, SQL (MariaDB, MySQL, BigQuery), Jupyter Notebooks, Google Colab, ETL Pipelines\n"
-            "- Machine Learning & AI: Recommendation Systems (Collaborative Filtering, Word2Vec embeddings), Churn & LTV Modeling, Generative AI / LLMs (Gemini)\n"
-            "- Dashboarding, BI & Cloud: Streamlit ML Dashboards, Looker Studio, Google Analytics 4 (GA4), Google Cloud Platform (GCP)"
-        )
+        if skills_det:
+            skill_lines = ["Core Technical Skills & Tools:"]
+            label_map = {
+                "data_and_cloud": "Data & Cloud",
+                "python_and_ml": "Python & ML",
+                "bi_and_business": "BI & Business",
+                "delivery_and_ai_tools": "Workflows & AI Tools",
+            }
+            for k, vals in skills_det.items():
+                if isinstance(vals, list) and vals:
+                    skill_lines.append(f"- {label_map.get(k, k)}: {', '.join(str(v) for v in vals)}")
+            skills_text = "\n".join(skill_lines)
+        else:
+            skills_text = (
+                "Core Technical Skills & Stack:\n"
+                "- Data & Cloud: SQL (BigQuery, MySQL, MariaDB), ETL/ELT pipelines, schema validation, GCP (BigQuery, Compute Engine, Cloud Functions, Cloud Scheduler), Git/GitLab\n"
+                "- Python & ML: Python (Pandas, NumPy, scikit-learn), Jupyter, Streamlit, EDA, feature engineering, classification/regression, churn & LTV, collaborative filtering, Word2Vec/NLP, GenAI (Gemini), SVM, KNN, CNN\n"
+                "- BI & Business: Looker Studio, Metabase, GA4, CleverTap, Excel, Google Sheets, RFM/E segmentation, KPI/North Star reporting, stakeholder management"
+            )
         self.memory_cards["skills"] = {
             "title": "Technical Stack, Skills & Tools",
-            "keywords": {"skills", "tech", "stack", "tools", "python", "sql", "ml", "machine", "learning", "streamlit", "bigquery", "looker", "gemini", "gcp", "ga4", "etl", "programming"},
-            "content": skills_text,
+            "keywords": {"skills", "tech", "stack", "tools", "python", "sql", "ml", "machine", "learning", "streamlit", "bigquery", "looker", "metabase", "clevertap", "gemini", "gcp", "ga4", "etl", "elt", "pandas", "sklearn", "scikit", "gitlab", "git", "clickup", "programming"},
+            "content": redact_pii(skills_text),
         }
 
         # 5. Research & Publications
-        research_text = (
-            f"Interests & Research: {personal.get('interests', '')}\n"
-            "Published Research:\n"
-            "- Machine Learning Algorithm to Predict Fraudulent Loan Requests (IEEE)\n"
-            "- Traffic Sign Recognition System (TSRS): SVM and Convolutional Neural Network (Springer)\n"
-            "Publications available on ResearchGate."
-        )
+        if pub_det:
+            pub_lines = [f"Research Interests: {personal.get('interests', '')}", "Published Research:"]
+            for p in pub_det:
+                if isinstance(p, dict):
+                    pub_lines.append(f"- [{p.get('year', '')} · {p.get('venue', '')}] {p.get('title', '')}: {p.get('summary', '')}")
+            pub_lines.append("Open to PhD research opportunities as well.")
+            research_text = "\n".join(pub_lines)
+        else:
+            research_text = (
+                f"Interests & Research: {personal.get('interests', '')}\n"
+                "Published Research:\n"
+                "- [2021 · IEEE] Machine Learning Algorithm to Predict Fraudulent Loan Requests — KNN classifier for financial risk detection (83.75% accuracy).\n"
+                "- [2020 · Springer] Traffic Sign Recognition System (TSRS): SVM and CNN — Recognition of 12 traffic signs (SVM 98.33%, CNN 96.40%).\n"
+                "Open to PhD research opportunities."
+            )
         self.memory_cards["research"] = {
-            "title": "Research Interests & Publications",
-            "keywords": {"research", "publications", "papers", "thesis", "study", "scholar", "researchgate", "ieee", "springer", "fraud", "traffic", "vision", "scientific"},
-            "content": research_text,
+            "title": "Research Interests, Publications & PhD",
+            "keywords": {"research", "publications", "papers", "thesis", "study", "scholar", "researchgate", "ieee", "springer", "fraud", "traffic", "vision", "knn", "svm", "cnn", "phd", "scientific"},
+            "content": redact_pii(research_text),
         }
 
-        # 6. Hamburg & Werkstudent Opportunities
-        hamburg_text = (
-            f"Hamburg Opportunities: {personal.get('aspirations', '')}\n"
-            "Tanvir is currently pursuing his Master's in Information and Communication Systems at TUHH in Hamburg (since October 2026) "
-            "and is actively seeking a Werkstudent (Working Student) position in Data Analytics, Business Intelligence, Data Engineering, or Applied AI."
+        # 6. Languages
+        lang_lines = ["Languages:"]
+        if langs:
+            for lname, lval in langs.items():
+                lang_lines.append(f"- {lname.capitalize()}: {lval}")
+        else:
+            lang_lines.extend([
+                "- Bengali: Native",
+                "- English: C1 listening, B2 reading/speaking/writing",
+                "- German: A1.1 (currently learning)",
+            ])
+        self.memory_cards["languages"] = {
+            "title": "Spoken Languages & Proficiency",
+            "keywords": {"language", "languages", "english", "german", "deutsch", "bengali", "speak", "fluent", "cefr", "a1", "b2", "c1"},
+            "content": redact_pii("\n".join(lang_lines)),
+        }
+
+        # 7. Hamburg & Open Opportunities (1st Werkstudent -> 2nd Full-Time / Remote / Relocation with visa sponsorship -> 3rd USA PhD)
+        p1 = opp.get("priority_1", "Werkstudent role in Data Analytics, BI, Data Engineering, or Applied AI in Hamburg")
+        p2 = opp.get("priority_2", "Full-Time, Remote, or Relocation opportunities (with visa sponsorship)")
+        p3 = opp.get("priority_3", "PhD offers in the USA")
+        opp_text = (
+            "Opportunities & Priority Order (use this exact priority framing when asked what Tanvir is looking for):\n"
+            f"1st (Primary): {p1}.\n"
+            f"2nd (Also open to): {p2}.\n"
+            f"3rd (Also open to): {p3}.\n"
+            f"Target Roles: {', '.join(opp.get('target_roles', ['Data Analyst', 'Data Engineer', 'BI Analyst', 'Applied AI / ML Engineer', 'Werkstudent', 'PhD Researcher (USA)']))}\n"
+            f"Summary: {opp.get('availability_note', personal.get('aspirations', ''))}"
         )
-        self.memory_cards["hamburg"] = {
-            "title": "Hamburg Studies & Werkstudent Search",
-            "keywords": {"hamburg", "werkstudent", "student", "germany", "seeking", "opportunity", "hire", "job", "internship"},
-            "content": hamburg_text,
+        self.memory_cards["opportunities"] = {
+            "title": "Opportunities, Priority Order, Visa Sponsorship & USA PhD",
+            "keywords": {"hamburg", "werkstudent", "student", "germany", "seeking", "opportunity", "opportunities", "hire", "job", "internship", "fulltime", "full", "remote", "relocation", "relocate", "sponsor", "sponsorship", "visa", "phd", "us", "usa", "available", "availability", "looking"},
+            "content": redact_pii(opp_text),
         }
 
-        # 7. Contact & Links
-        contact_dict = personal.get("contact", {})
+        # 8. Contact & Links (Privacy-hardened: no phone, no student-ID email, no personal socials)
         prof_links = personal.get("professional_links", {})
         soc_links = personal.get("social_links", {})
-        raw_phone = str(contact_dict.get("phone", "")).strip()
-        phone_val = "+49-15253540602" if (not raw_phone or raw_phone.startswith("+88")) else raw_phone
         contact_text = (
-            f"Contact Details:\n"
-            f"- Email: {contact_dict.get('email', 'tanviranzum70@gmail.com')}\n"
-            f"- Academic Email: {contact_dict.get('edu_email', '')}\n"
-            f"- Phone: {phone_val}\n"
-            f"- LinkedIn: {prof_links.get('linkedin', 'https://www.linkedin.com/in/aanzum/')}\n"
+            "Public Professional Contact Channels (private phone/personal details are protected):\n"
+            f"- LinkedIn (preferred): {prof_links.get('linkedin', 'https://www.linkedin.com/in/aanzum/')}\n"
             f"- GitHub: {prof_links.get('github', 'https://github.com/aanzum7')}\n"
             f"- ResearchGate: {prof_links.get('researchgate', 'https://www.researchgate.net/profile/Tanvir-Anzum')}\n"
-            f"- Portfolio / Website: {soc_links.get('personal_site', 'https://sites.google.com/view/anzum7')}\n"
-            f"- Streamlit Apps: {prof_links.get('streamlit', 'https://share.streamlit.io/user/aanzum7')}"
+            f"- Portfolio: {soc_links.get('personal_site', 'https://sites.google.com/view/anzum7')}\n"
+            "- Direct email is available via the Email button in the sidebar."
         )
         self.memory_cards["contact"] = {
-            "title": "Contact Details & Links",
-            "keywords": {"contact", "email", "phone", "linkedin", "github", "connect", "reach", "portfolio", "social", "hire", "talk"},
-            "content": contact_text,
+            "title": "Public Professional Links & Contact",
+            "keywords": {"contact", "email", "linkedin", "github", "connect", "reach", "portfolio", "hire", "talk"},
+            "content": redact_pii(contact_text),
         }
 
         logger.debug(f"MCP KnowledgeBase indexed {len(self.memory_cards)} memory cards and {len(self.raw_faq)} FAQs.")
@@ -229,8 +344,11 @@ class MCPKnowledgeBase:
             "work": "experience",
             "job": "experience",
             "career": "experience",
-            "prothom": "experience",
-            "brainstation": "experience",
+            "prothom": "exp_prothom_alo",
+            "prothom_alo": "exp_prothom_alo",
+            "brainstation": "exp_brain_station_23",
+            "brain_station_23": "exp_brain_station_23",
+            "sheba": "exp_sheba_platform_limited",
             "academic": "education",
             "university": "education",
             "degree": "education",
@@ -241,8 +359,19 @@ class MCPKnowledgeBase:
             "python": "skills",
             "papers": "research",
             "publications": "research",
-            "werkstudent": "hamburg",
-            "germany": "hamburg",
+            "phd": "opportunities",
+            "sponsor": "opportunities",
+            "sponsorship": "opportunities",
+            "us": "opportunities",
+            "language": "languages",
+            "german": "languages",
+            "english": "languages",
+            "werkstudent": "opportunities",
+            "hamburg": "opportunities",
+            "germany": "opportunities",
+            "fulltime": "opportunities",
+            "remote": "opportunities",
+            "relocation": "opportunities",
             "email": "contact",
             "links": "contact",
             "bio": "summary",

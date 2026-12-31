@@ -18,33 +18,26 @@ from config.settings import (
     MAX_SESSION_REQUESTS,
 )
 
-# Pool of funky, witty responses for rate limits
+# Light, witty, unbreakable fallback responses (zero raw technical error leaks)
 FUNKY_SPEED_RESPONSES: List[str] = [
-    "🏎️ **Whoa there, speed racer!** You're typing faster than light through fiber optic cables. Take a 2-second sip of water and let's go again! ☕",
-    "⚡ **Hold your quantum horses!** My neural circuits need a 2-second breather to digest that last thought. Ask again in just a moment! 🧘",
-    "🚀 **Hyperdrive Warning!** You're moving at warp speed. Give Tanvir's AI Twin a tiny 2-second pitstop before your next question! ⏱️",
-    "☕ **Hold that thought!** I can process 100 thoughts a second, but conversational manners need 2 seconds to catch up. Try again in 3, 2, 1... ✨",
+    "Whoa, speed-typer! Give me 2 seconds to finish my sip of coffee before the next question.",
+    "Fast hands! Let my neurons catch up for 2 seconds and hit send again.",
+    "Almost too fast for fiber optics — give it a tiny 2-second breather and ask away.",
 ]
 
 FUNKY_RPM_RESPONSES: List[str] = [
-    "⏳ **Brain Cooling Down!** You've asked 6 brilliant questions in under a minute! Give my synapses 30 seconds to recharge with Hamburg coffee. ☕✨",
-    "🔥 **Synapse Overload!** My reasoning engine is smoking hot from all that curiosity! Let's take a 30-second breather before round two. 🧊",
-    "🏃‍♂️ **Pacing the Marathon!** Even Usain Bolt takes a breather. My AI engine needs 30 seconds to catch up with your turbo curiosity! ⚡",
-    "🔋 **Quick Recharge!** Whoosh, that's a flurry of questions! Let's pause for 30 seconds so my neural buffers can clear out. 🧠✨",
+    "Six sharp questions in a minute — I like the energy! Give me ~30 seconds to cool down, then round two is on.",
+    "My Hamburg espresso machine needs a 30-second refill after that rapid-fire round. Back in a moment!",
 ]
 
 FUNKY_SESSION_CAP_RESPONSES: List[str] = [
-    "🎉 **Chat Marathon Champion!** We've exchanged over 35 questions today! To protect my free-tier battery for everyone, take a peek at the **FAQ** tab or connect directly with Tanvir via the links in the sidebar! 📬✨",
-    "🔋 **Battery at 1%!** Wow, you really put my AI Twin through its paces today! Check out the verified cards in the **FAQ** tab or send Tanvir an email directly. 🤝",
-    "🌟 **What a Deep Dive!** You've explored so much of Tanvir's journey today. To continue the conversation, grab Tanvir's email or LinkedIn from the sidebar! 🚀",
+    "What a deep dive! My chat battery is taking a breather for this session — feel free to browse the **FAQ** tab, try **FitCheck**, or message Tanvir directly on [LinkedIn](https://www.linkedin.com/in/aanzum/).",
 ]
 
 FUNKY_GLITCH_RESPONSES: List[str] = [
-    "🧠 **Brain Overclocked!** My neural synapses are currently taking a quick espresso break in Hamburg. Give me 10 seconds and ask me again! ☕✨",
-    "🐹 **Hamster Wheel Slip!** The AI hamsters running my reasoning engine briefly slipped off their wheel. They're back on track—try asking once more! 🏃‍♂️",
-    "🛸 **Cosmic Ray Alert!** A stray photon briefly scrambled my thought stream. I'm shaking it off—hit me with that question again! ✨",
-    "🔌 **Tripped on the Ethernet Cable!** Tanvir's AI Twin just did a quick backflip to recover. Give it one more try, ready when you are! 🤸‍♂️",
-    "🧩 **Matrix Glitch!** My thought matrix had a hiccup for a microsecond. Ask me that one more time—I'm all ears! 🕶️",
+    "My brain briefly wandered off for a Hamburg coffee break. Try asking that once more — I'm back!",
+    "Tiny signal hiccup on my end — nothing broken, just a quick blink. Ask me that again!",
+    "Looks like a stray cloud passed over the server. Give that question one more tap and I've got you.",
 ]
 
 def get_funky_glitch_response() -> str:

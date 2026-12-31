@@ -10,6 +10,7 @@ import toml
 
 from config.settings import SECRETS_PATH
 from services.logger import get_logger
+from services.security import sanitize_personal_context, redact_pii
 
 logger = get_logger(__name__)
 
@@ -67,19 +68,30 @@ def _load_configuration_cached(secrets_mtime: float) -> Tuple[List[Dict], Dict, 
             "Please provide it in `.streamlit/secrets.toml` under `[genai] api_key`."
         )
 
-    # 2. Resolve Personal Context (Strictly from secrets for privacy)
-    personal_context = {}
+    # 2. Resolve Personal Context (Strictly from secrets & stripped of private PII)
+    raw_personal_context = {}
     if "personal" in secrets_data and "data" in secrets_data["personal"]:
-        personal_context = secrets_data["personal"]["data"]
+        raw_personal_context = secrets_data["personal"]["data"]
     elif "personal" in secrets_data and isinstance(secrets_data["personal"], dict):
-        personal_context = secrets_data["personal"]
+        raw_personal_context = secrets_data["personal"]
+    personal_context = sanitize_personal_context(raw_personal_context)
 
-    # 3. Resolve FAQs (Strictly from secrets for privacy)
-    faq_data = []
+    # 3. Resolve FAQs (Strictly from secrets & scrubbed of any accidental PII)
+    raw_faq_data = []
     if "faq" in secrets_data and "questions" in secrets_data["faq"]:
-        faq_data = secrets_data["faq"]["questions"]
+        raw_faq_data = secrets_data["faq"]["questions"]
     elif "faq" in secrets_data and isinstance(secrets_data["faq"], list):
-        faq_data = secrets_data["faq"]
+        raw_faq_data = secrets_data["faq"]
+
+    faq_data = [
+        {
+            **item,
+            "question": redact_pii(str(item.get("question", ""))),
+            "answer": redact_pii(str(item.get("answer", ""))),
+        }
+        for item in raw_faq_data
+        if isinstance(item, dict)
+    ]
 
     logger.debug(f"Loaded configuration from secrets: {len(faq_data)} FAQs, {len(personal_context)} profile fields.")
     return faq_data, personal_context, api_key

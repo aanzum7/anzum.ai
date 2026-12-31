@@ -18,7 +18,7 @@ AVATAR_PATH = LOGO_DIR / "aanzum7.png"
 # Application Metadata
 APP_TITLE = "anzum.ai • Tanvir Anzum's AI Twin"
 APP_SUBTITLE = "Data & AI Professional"
-APP_VERSION = "2.2.0"
+APP_VERSION = "2.3.0"
 APP_ICON = str(AVATAR_PATH) if AVATAR_PATH.exists() else "🤖"
 AUTHOR = "Tanvir Anzum"
 
@@ -78,9 +78,9 @@ FAQ_CATEGORY_ORDER: List[str] = [
 ]
 
 SUGGESTION_CHIPS: List[Tuple[str, str]] = [
-    ("🎯 Background & TUHH", "What is your current background and what opportunities are you seeking?"),
-    ("🚀 RecSys & AI Work", "What did you achieve at Prothom Alo and Brain Station 23?"),
-    ("⚡ Tech Stack & Tools", "What are your core technical skills and tools?"),
-    ("🔬 Research & Papers", "What is your educational background and research publications?"),
-    ("🤝 Connect & Hire", "How can I connect with Tanvir in Hamburg or globally?"),
+    ("Background & TUHH", "What is your current background and what opportunities are you seeking?"),
+    ("Prothom Alo & BS23", "What did you achieve at Prothom Alo and Brain Station 23?"),
+    ("Tech Stack", "What are your core technical skills and tools?"),
+    ("Education & Papers", "What is your educational background and research publications?"),
+    ("Connect", "How can I connect with Tanvir in Hamburg or globally?"),
 ]
