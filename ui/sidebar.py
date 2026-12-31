@@ -3,27 +3,14 @@
 # ──────────────────────────────────────────────────────────────────────────────
 from __future__ import annotations
 
-import base64
 import html
-import os
 from typing import Any, Dict, Optional
 import streamlit as st
 
 from config.settings import APP_SUBTITLE, AUTHOR, AVATAR_PATH
 from services.security import mask_email
 from ui import icons
-
-
-def _get_image_base64(filepath) -> Optional[str]:
-    """Convert local image file to base64 data URI."""
-    if os.path.exists(filepath):
-        try:
-            with open(filepath, "rb") as f:
-                encoded = base64.b64encode(f.read()).decode("utf-8")
-                return f"data:image/png;base64,{encoded}"
-        except Exception:
-            return None
-    return None
+from ui.hero import load_avatar_data_uri
 
 
 def render_sidebar(
@@ -33,7 +20,7 @@ def render_sidebar(
     """Render clean profile sidebar with brand logos and privacy-protected email reveal."""
     _ = active_model_label
     data = personal_context or {}
-    avatar_b64 = _get_image_base64(AVATAR_PATH)
+    avatar_b64 = load_avatar_data_uri(str(AVATAR_PATH))
 
     prof_links = data.get("professional_links", {})
     social_links = data.get("social_links", {})
