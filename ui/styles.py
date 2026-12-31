@@ -1072,69 +1072,6 @@ header[data-testid="stHeader"] {
     color: #CBD5E1;
 }
 
-/* ─── Weighted Competency Rubric Bars (Fit Summary) ─── */
-.rubric-card {
-    background: rgba(19, 28, 46, 0.65);
-    border: 1px solid var(--border-subtle);
-    border-radius: 13px;
-    padding: 15px 17px;
-    margin-bottom: 12px;
-}
-
-.rubric-row {
-    margin-bottom: 11px;
-}
-.rubric-row:last-child {
-    margin-bottom: 0;
-}
-
-.rubric-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.82rem;
-    margin-bottom: 4px;
-}
-
-.rubric-label {
-    font-weight: 600;
-    color: #F1F5F9;
-}
-
-.rubric-wt {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: #94A3B8;
-    font-weight: 500;
-}
-
-.rubric-val {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-}
-
-.rubric-track {
-    width: 100%;
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-}
-
-.rubric-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.3s ease;
-}
-
-.rubric-note {
-    font-size: 0.75rem;
-    color: #94A3B8;
-    margin-top: 3px;
-}
-
 .ai-disclaimer {
     display: flex;
     align-items: flex-start;
