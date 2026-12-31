@@ -184,25 +184,17 @@ class SemanticResponseCache:
                 self.set(label, matched_answer)
                 count += 1
 
-        # 3. Index key personal context queries
+        # 3. Index safe public contact queries (never cache private phone or PII)
         if personal_context:
-            basic = personal_context.get("basic_info", {})
-            name = basic.get("name", "Tanvir Anzum")
-            email = basic.get("email", "")
-            phone = basic.get("phone", "")
-            location = basic.get("location", "Hamburg, Germany")
-            status = basic.get("current_status", "")
-
-            if email or phone:
-                contact_ans = (
-                    f"You can reach Tanvir directly via email at **{email}** "
-                    f"or by phone at **{phone}**. He is currently based in **{location}** "
-                    f"and also active on [LinkedIn](https://www.linkedin.com/in/aanzum/)."
-                )
-                self.set("How can I contact Tanvir?", contact_ans)
-                self.set("What is Tanvir's email and phone?", contact_ans)
-                self.set("Where is Tanvir located?", f"Tanvir is based in **{location}** ({status}).")
-                count += 3
+            prof_links = personal_context.get("professional_links", {})
+            linkedin = prof_links.get("linkedin", "https://www.linkedin.com/in/aanzum/")
+            contact_ans = (
+                f"You can connect with Tanvir professionally via [LinkedIn]({linkedin}) "
+                "or use the privacy-protected Contact option in the sidebar. He is currently based in **Hamburg, Germany**."
+            )
+            self.set("How can I contact Tanvir?", contact_ans)
+            self.set("Where is Tanvir located?", "Tanvir is currently based in **Hamburg, Germany**, pursuing his M.Sc. at TUHH.")
+            count += 2
 
         return count
 
