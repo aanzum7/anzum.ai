@@ -317,11 +317,14 @@ def _render_result(result: Dict[str, Any]) -> None:
                 for item in matches:
                     req = html.escape(item.get("requirement", ""))
                     ev = html.escape(item.get("profile_evidence", ""))
+                    prio = item.get("priority", "Must-Have")
+                    prio_cls = "severity-low" if prio == "Must-Have" else "severity-moderate"
                     st.markdown(
                         f"""
                         <div class="fit-item match">
                             <div class="fit-item-head">
                                 <span class="fit-item-title-wrap"><span style="color:#10B981;">{icons.CHECK}</span>{req}</span>
+                                <span class="severity-tag {prio_cls}">{html.escape(prio)}</span>
                             </div>
                             <div class="fit-item-body">{ev}</div>
                         </div>
@@ -344,13 +347,15 @@ def _render_result(result: Dict[str, Any]) -> None:
                     req = html.escape(item.get("requirement", ""))
                     detail = html.escape(item.get("gap_detail", ""))
                     sev = item.get("severity", "Moderate")
+                    req_type = item.get("requirement_type", "Must-Have")
                     sev_cls = f"severity-{sev.lower()}" if sev.lower() in {"high", "moderate", "low"} else "severity-moderate"
+                    badge_lbl = f"{req_type} · {sev}" if req_type != "Must-Have" else sev
                     st.markdown(
                         f"""
                         <div class="fit-item gap">
                             <div class="fit-item-head">
                                 <span class="fit-item-title-wrap"><span style="color:#F43F5E;">{icons.X_CIRCLE}</span>{req}</span>
-                                <span class="severity-tag {sev_cls}">{html.escape(sev)}</span>
+                                <span class="severity-tag {sev_cls}">{html.escape(badge_lbl)}</span>
                             </div>
                             <div class="fit-item-body">{detail}</div>
                         </div>
@@ -393,6 +398,41 @@ def _render_result(result: Dict[str, Any]) -> None:
                 )
 
     with res_tab_summary:
+        # 5-Dimension Weighted Competency Breakdown (transparent math-backed scoring)
+        rubric_rows = result.get("rubric_breakdown") or []
+        if rubric_rows:
+            bars_html = []
+            for row in rubric_rows:
+                r_score = int(row.get("score", 0))
+                r_color, _, _ = _score_theme(r_score)
+                r_label = html.escape(row.get("label", ""))
+                r_wt = int(row.get("weight_pct", 0))
+                r_note = html.escape(row.get("note", ""))
+                note_div = f'<div class="rubric-note">{r_note}</div>' if r_note else ""
+                bars_html.append(
+                    f"""
+                    <div class="rubric-row">
+                        <div class="rubric-head">
+                            <span class="rubric-label">{r_label} <span class="rubric-wt">({r_wt}%)</span></span>
+                            <span class="rubric-val" style="color: {r_color};">{r_score}/100</span>
+                        </div>
+                        <div class="rubric-track">
+                            <div class="rubric-fill" style="width: {r_score}%; background: {r_color};"></div>
+                        </div>
+                        {note_div}
+                    </div>
+                    """
+                )
+            st.markdown(
+                f"""
+                <div class="rubric-card">
+                    <div class="critique-title">Weighted Competency Breakdown</div>
+                    {''.join(bars_html)}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
         where_fit = html.escape(result.get("where_fit") or "Verified matches are listed in the Matches & Gaps tab.")
         where_challenge = html.escape(result.get("where_challenge") or "No major challenges flagged.")
         where_not_fit = html.escape(result.get("where_not_fit") or "No major areas of mismatch identified.")
