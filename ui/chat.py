@@ -80,10 +80,18 @@ def render_chat(agent: AgenticAI, faq_handler: Optional[Any] = None) -> None:
     # 1. Quick prompt chips
     st.markdown("<div class='section-eyebrow'>Quick Prompts</div>", unsafe_allow_html=True)
 
+    chip_icons = [
+        ":material/school:",
+        ":material/work_history:",
+        ":material/terminal:",
+        ":material/menu_book:",
+        ":material/alternate_email:",
+    ]
     chip_cols = st.columns(len(SUGGESTION_CHIPS))
     for i, (label, prompt_text) in enumerate(SUGGESTION_CHIPS):
         with chip_cols[i]:
-            if st.button(label, key=f"chip_{i}", use_container_width=True):
+            chip_icon = chip_icons[i] if i < len(chip_icons) else ":material/chat:"
+            if st.button(label, key=f"chip_{i}", icon=chip_icon, use_container_width=True):
                 st.session_state.queued_prompt = prompt_text
                 st.rerun()
 
@@ -214,18 +222,18 @@ def render_chat(agent: AgenticAI, faq_handler: Optional[Any] = None) -> None:
         if idx < len(past_messages) - 1:
             _render_turn_divider()
 
-    # 6. Footer controls
+    # 6. Footer controls (native Material icons)
     if st.session_state.chat_history:
         st.markdown("<div style='margin-top: 16px;'></div>", unsafe_allow_html=True)
         col_like, col_dislike, col_clear = st.columns([1, 1, 1])
         with col_like:
-            if st.button("♥ Helpful", key="btn_chat_like", use_container_width=True):
+            if st.button("Helpful", key="btn_chat_like", icon=":material/favorite:", use_container_width=True):
                 st.toast("Thanks for the love!")
         with col_dislike:
-            if st.button("👎 Needs Work", key="btn_chat_dislike", use_container_width=True):
+            if st.button("Needs Work", key="btn_chat_dislike", icon=":material/thumb_down:", use_container_width=True):
                 st.toast("Feedback noted.")
         with col_clear:
-            if st.button("↺ Clear Chat", key="btn_clear_chat_full", use_container_width=True):
+            if st.button("Clear Chat", key="btn_clear_chat_full", icon=":material/restart_alt:", use_container_width=True):
                 limiter.reset_client(client_id)
                 st.session_state.chat_history = []
                 st.session_state.queued_prompt = None

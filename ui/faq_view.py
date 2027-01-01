@@ -37,10 +37,10 @@ def render_faq_multitabs(faq_data: List[Dict], personal_context: Optional[Dict] 
 
     st.markdown('<div class="faq-4tabs-marker" style="display:none;"></div>', unsafe_allow_html=True)
     subtabs = st.tabs([
-        "Role & TUHH",
-        "Experience",
-        "Skills & Stack",
-        "Education & Research",
+        ":material/school: Role & TUHH",
+        ":material/work: Experience",
+        ":material/memory: Skills & Stack",
+        ":material/menu_book: Education & Research",
     ])
 
     with subtabs[0]:

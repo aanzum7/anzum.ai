@@ -293,11 +293,11 @@ def _render_result(result: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    # 2. Modern Tabbed Breakdown
+    # 2. Modern Tabbed Breakdown (native Material icons)
     res_tab_mg, res_tab_ch, res_tab_summary = st.tabs([
-        f"Matches & Gaps ({len(matches)} / {len(gaps)})",
-        f"Challenges & Critique ({len(challenges)})",
-        "Fit Summary",
+        f":material/compare_arrows: Matches & Gaps ({len(matches)} / {len(gaps)})",
+        f":material/troubleshoot: Challenges & Critique ({len(challenges)})",
+        ":material/summarize: Fit Summary",
     ])
 
     with res_tab_mg:
@@ -444,8 +444,8 @@ def render_jd_matcher(analyzer: JDFitAnalyzer) -> None:
         st.session_state.jd_fit_result = None
 
     tab_link, tab_file = st.tabs([
-        "Job Link or Text",
-        "Upload JD (PDF / Image)",
+        ":material/link: Job Link or Text",
+        ":material/upload_file: Upload JD (PDF / Image)",
     ])
 
     # ── Tab 1: Smart Link or Paste JD Input (Primary) ──
@@ -474,11 +474,12 @@ def render_jd_matcher(analyzer: JDFitAnalyzer) -> None:
             run_link = st.button(
                 "Run FitCheck",
                 type="primary",
+                icon=":material/analytics:",
                 use_container_width=True,
                 key="btn_fitcheck_link",
             )
         with c4:
-            if st.button("Reset", use_container_width=True, key="btn_reset_link"):
+            if st.button("Reset", icon=":material/restart_alt:", use_container_width=True, key="btn_reset_link"):
                 st.session_state.jd_fit_result = None
                 st.rerun()
 
@@ -528,12 +529,13 @@ def render_jd_matcher(analyzer: JDFitAnalyzer) -> None:
             run_file = st.button(
                 "Run FitCheck on File",
                 type="primary",
+                icon=":material/analytics:",
                 use_container_width=True,
                 key="btn_fitcheck_file",
                 disabled=(uploaded_file is None),
             )
         with c2:
-            if st.button("Reset", use_container_width=True, key="btn_reset_file"):
+            if st.button("Reset", icon=":material/restart_alt:", use_container_width=True, key="btn_reset_file"):
                 st.session_state.jd_fit_result = None
                 st.rerun()
 

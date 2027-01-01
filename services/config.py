@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import os
-from typing import Dict, List, Tuple
+import re
+from typing import Dict, List, Optional, Tuple
 import streamlit as st
 import toml
 
@@ -101,3 +102,19 @@ def load_configuration() -> Tuple[List[Dict], Dict, str]:
     """Load configuration with automatic cache invalidation when local secrets.toml changes."""
     mtime = os.path.getmtime(SECRETS_PATH) if os.path.exists(SECRETS_PATH) else 0.0
     return _load_configuration_cached(mtime)
+
+
+def get_whatsapp_url() -> Optional[str]:
+    """
+    Build a WhatsApp direct-chat URL strictly from secrets on demand.
+    Keeps the phone number out of git, personal_context, MCP, and LLM prompts.
+    """
+    secrets_data = _get_secrets_dict()
+    personal = secrets_data.get("personal", {})
+    data = personal.get("data", personal) if isinstance(personal, dict) else {}
+    contact = data.get("contact", {}) if isinstance(data, dict) else {}
+    raw_phone = str(contact.get("phone", "")).strip()
+    digits = re.sub(r"\D", "", raw_phone)
+    if len(digits) < 8:
+        return None
+    return f"https://wa.me/{digits}?text=Hi%20Tanvir!"
