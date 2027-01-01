@@ -37,9 +37,9 @@ def main() -> None:
     render_hero_banner()
 
     tab_chat, tab_fit, tab_faq = st.tabs([
-        "AI Twin Chat",
-        "Job FitCheck",
-        "Profile FAQ",
+        ":material/chat: AI Twin Chat",
+        ":material/fact_check: Job FitCheck",
+        ":material/quiz: Profile FAQ",
     ])
 
     with tab_chat:

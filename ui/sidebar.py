@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 import streamlit as st
 
 from config.settings import APP_SUBTITLE, AUTHOR, AVATAR_PATH
+from services.config import get_whatsapp_url
 from services.security import mask_email
 from ui import icons
 from ui.hero import load_avatar_data_uri
@@ -100,11 +101,18 @@ def render_sidebar(
             unsafe_allow_html=True,
         )
 
-        # Sleek on-demand email reveal (phone & private PII kept off public UI)
+        # Sleek on-demand contact reveal (Email + secrets-backed WhatsApp inside popover only)
         st.markdown("<div class='sb-label' style='margin: 6px 0 6px 2px;'>Let's Talk</div>", unsafe_allow_html=True)
-        with st.popover(f"Unlock Email · {masked_email}", use_container_width=True):
+        whatsapp_url = get_whatsapp_url()
+        with st.popover(f"Unlock Contact · {masked_email}", icon=":material/lock_open:", use_container_width=True):
             safe_email = html.escape(email)
-            safe_li = html.escape(linkedin_url)
+            secondary_btn = (
+                f'<a href="{html.escape(whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="email-action-btn whatsapp">'
+                f'{icons.WHATSAPP}<span>WhatsApp</span></a>'
+                if whatsapp_url
+                else f'<a href="{html.escape(linkedin_url)}" target="_blank" rel="noopener noreferrer" class="email-action-btn secondary">'
+                f'{icons.LINKEDIN}<span>LinkedIn</span></a>'
+            )
             st.markdown(
                 f"""
                 <div class="email-reveal-card">
@@ -119,9 +127,7 @@ def render_sidebar(
                         <a href="mailto:{safe_email}" class="email-action-btn primary">
                             {icons.MAIL}<span>Write an Email</span>
                         </a>
-                        <a href="{safe_li}" target="_blank" rel="noopener noreferrer" class="email-action-btn secondary">
-                            {icons.LINKEDIN}<span>Say Hi</span>
-                        </a>
+                        {secondary_btn}
                     </div>
                 </div>
                 """,

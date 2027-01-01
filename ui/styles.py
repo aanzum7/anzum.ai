@@ -788,6 +788,18 @@ header[data-testid="stHeader"] {
     border-color: var(--border-accent);
 }
 
+.email-action-btn.whatsapp {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.34);
+    color: #34D399 !important;
+}
+
+.email-action-btn.whatsapp:hover {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(52, 211, 153, 0.6);
+    color: #ECFDF5 !important;
+}
+
 /* ─── Modern Drag & Drop Uploader (FitCheck) ─── */
 [data-testid="stFileUploaderDropzone"] {
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.78) 100%) !important;
