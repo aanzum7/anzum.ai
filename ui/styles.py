@@ -1230,11 +1230,55 @@ div[data-testid="stHorizontalBlock"] {
     align-items: stretch !important;
 }
 
-div[data-testid="stHorizontalBlock"] > div[data-testid="column"] .stButton > button {
-    min-height: 44px !important;
+/* Force all button columns (Streamlit 1.63 stColumn + 1.46 column) to stretch to tallest sibling height */
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] > div,
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"] > div,
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] .stButton,
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"] .stButton {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
     height: 100% !important;
+    width: 100% !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] .stButton > button,
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"] .stButton > button {
+    min-height: 54px !important;
+    height: 100% !important;
+    width: 100% !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
     white-space: normal !important;
-    line-height: 1.3 !important;
+    line-height: 1.28 !important;
+    padding: 9px 10px !important;
+}
+
+/* 5-button Quick Prompts bar: exact equal width & equal height matching the largest box */
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
 }
 
 .stTextInput > div > div > input,
